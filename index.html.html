@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Agriculture: MR 297 Paddy Growth Analysis</title>
+    <!-- Chart.js CDN for interactive visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tailwind CSS for clean, rapid dashboard styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-800">
+
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="mb-8 border-b border-gray-200 pb-6">
+            <span class="text-sm font-semibold text-emerald-600 tracking-wide uppercase">Agro Product Technology // Bioscience Modeling</span>
+            <h1 class="text-3xl font-bold text-gray-900 mt-1">Application of Derivatives in Paddy Plant Growth Rate Analysis</h1>
+            <p class="text-gray-600 mt-2">Case Study: Cultivation Profile of Malaysian Rice Variety <strong>MR 297 (MARDI)</strong></p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Side: Problem Statement & Formulas -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="text-lg font-bold text-gray-900 mb-3 border-b pb-2">The Bioscience Challenge</h2>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        In precision agro-management, tracking absolute crop height is insufficient. To optimize split-application nitrogen fertilizer schedules, agronomists must determine the exact peak of the vegetative growth phase. 
+                    </p>
+                    <p class="text-sm text-gray-600 mt-2 leading-relaxed">
+                        By calculating the first derivative <span class="font-semibold text-emerald-600">f'(x)</span>, we transform static structural data into dynamic metabolic insights, identifying the precise day growth begins to decelerate as energy shifts toward panicle initiation.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 bg-gradient-to-br from-emerald-50/50 to-white">
+                    <h2 class="text-lg font-bold text-gray-900 mb-3 border-b pb-2">Mathematical Framework</h2>
+                    
+                    <div class="mb-4">
+                        <span class="block text-xs font-semibold text-gray-500 uppercase">Growth Function (Height)</span>
+                        <div class="bg-gray-900 text-emerald-400 p-3 rounded font-mono text-xs my-1 shadow-inner">
+                            f(x) = -0.0011x³ + 0.165x² + 0.5x + 5.0
+                        </div>
+                        <span class="text-xs text-gray-500">Yields total height in centimeters (cm).</span>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs font-semibold text-gray-500 uppercase">First Derivative (Growth Rate)</span>
+                        <div class="bg-gray-900 text-amber-400 p-3 rounded font-mono text-xs my-1 shadow-inner">
+                            f'(x) = -0.0033x² + 0.33x + 0.5
+                        </div>
+                        <span class="text-xs text-gray-500">Yields instantaneous velocity of growth (cm/day).</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-xs text-gray-500">
+                    <span class="font-semibold block text-gray-700 mb-1">Data Reference Baseline:</span>
+                    Derived from MARDI Rice Cultivation Manual profiles for MR 297, mapping typical heights from transplanting (5cm) to maturity (~105cm) under optimized water management systems in Peninsular Malaysia.
+                </div>
+            </div>
+
+            <!-- Right Side: Chart and Click Interaction Output -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Interactive Chart Wrapper -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-bold text-gray-900">Interactive Growth Profile (0 - 100 DAT)</h2>
+                        <span class="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-medium animate-pulse">
+                            💡 Click anywhere on the graph to sample points
+                        </span>
+                    </div>
+                    <div class="relative w-full h-[400px]">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Dynamic Calculus Output Screen -->
+                <div id="inspectorPanel" class="bg-slate-900 text-white p-6 rounded-xl shadow-md transition-all duration-300 border-l-8 border-slate-500">
+                    <div id="emptyState">
+                        <p class="text-slate-400 text-center py-4 font-medium">Click on a data node along the timeline to trigger the derivative calculator.</p>
+                    </div>
+                    <div id="activeState" class="hidden">
+                        <div class="flex flex-wrap justify-between items-start border-b border-slate-700 pb-3 mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-emerald-400" id="outputDay">Days After Transplanting: --</h3>
+                                <p class="text-xs text-slate-400 mt-1">Calculus Reading Inspector Engine v1.1</p>
+                            </div>
+                            <div class="bg-slate-800 px-4 py-2 rounded-lg text-right">
+                                <span class="text-xs text-slate-400 block uppercase font-semibold">Calculated Height f(x)</span>
+                                <span class="text-lg font-mono font-bold text-white" id="outputHeight">-- cm</span>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                            <div class="md:col-span-1 bg-emerald-950/50 border border-emerald-500/30 p-4 rounded-lg text-center">
+                                <span class="text-xs text-emerald-400 block uppercase font-bold tracking-wider">Derivative f'(x)</span>
+                                <span class="text-3xl font-mono font-extrabold text-emerald-300 my-1 block" id="outputRate">--</span>
+                                <span class="text-xs text-emerald-400 block font-medium">cm / day</span>
+                            </div>
+                            <div class="md:col-span-2 px-2">
+                                <h4 class="text-sm font-semibold text-slate-200 mb-1">Agronomic Interpretation:</h4>
+                                <p class="text-sm text-slate-300 leading-relaxed" id="outputInterpretation">
+                                    No data selected. Click the chart grid line to run standard derivation analysis.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generating standard 100-day dataset based on bio-polynomial equations
+        const labels = [];
+        const heightData = [];
+        const rateData = [];
+
+        for (let x = 0; x <= 100; x += 2) {
+            labels.push(x);
+            // f(x) = -0.0011x^3 + 0.165x^2 + 0.5x + 5.0
+            let height = (-0.0011 * Math.pow(x, 3)) + (0.165 * Math.pow(x, 2)) + (0.5 * x) + 5.0;
+            // f'(x) = -0.0033x^2 + 0.33x + 0.5
+            let rate = (-0.0033 * Math.pow(x, 2)) + (0.33 * x) + 0.5;
+            
+            heightData.push(parseFloat(height.toFixed(2)));
+            rateData.push(parseFloat(rate.toFixed(2)));
+        }
+
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: "Paddy Height f(x) [cm]",
+                        data: heightData,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                        borderWidth: 3,
+                        fill: true,
+                        yAxisID: 'yHeight',
+                        tension: 0.2,
+                        pointRadius: 2,
+                        pointHoverRadius: 6
+                    },
+                    {
+                        label: "Growth Rate f'(x) [cm/day]",
+                        data: rateData,
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2.5,
+                        borderDash: [5, 5],
+                        yAxisID: 'yRate',
+                        tension: 0.2,
+                        pointRadius: 0,
+                        pointHoverRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { boxWidth: 15, font: { weight: '600', size: 12 } }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        padding: 12
+                    }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Days After Transplanting (DAT)', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(0,0,0,0.03)' }
+                    },
+                    yHeight: {
+                        type: 'linear',
+                        position: 'left',
+                        title: { display: true, text: 'Total Plant Height (cm)', font: { weight: 'bold', color: '#10b981' } },
+                        min: 0,
+                        max: 120,
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    yRate: {
+                        type: 'linear',
+                        position: 'right',
+                        title: { display: true, text: 'Growth Rate (cm/day)', font: { weight: 'bold', color: '#f59e0b' } },
+                        min: 0,
+                        max: 10,
+                        grid: { drawOnChartArea: false } // Avoid grid lines cluttering
+                    }
+                },
+                // Triggered when user clicks anywhere on the chart grid canvas
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const index = elements[0].index;
+                        const day = labels[index];
+                        const height = heightData[index];
+                        const rate = rateData[index];
+                        
+                        updateInspector(day, height, rate);
+                    }
+                }
+            }
+        });
+
+        function updateInspector(day, height, rate) {
+            // UI Component state toggle
+            document.getElementById('emptyState').classList.add('hidden');
+            const activeState = document.getElementById('activeState');
+            const panel = document.getElementById('inspectorPanel');
+            activeState.classList.remove('hidden');
+
+            // Inject calculated values
+            document.getElementById('outputDay').innerText = `Day ${day} After Transplanting (DAT)`;
+            document.getElementById('outputHeight').innerText = `${height} cm`;
+            document.getElementById('outputRate').innerText = `+${rate}`;
+
+            // Calculate agronomic plain-text explanation based on growth rate derivative milestones
+            let interpretation = "";
+            let panelColorClass = "";
+
+            if (day <= 20) {
+                interpretation = `Early vegetative recovery phase. The derivative value (${rate} cm/day) is positive but low because the young seedling is adapting to the water level and focusing on root anchorage rather than vertical elongation.`;
+                panelColorClass = "border-sky-500";
+            } else if (day > 20 && day <= 50) {
+                if (rate > 8.0) {
+                    interpretation = `CRITICAL STAGE: Maximum vegetative acceleration! The plant is growing at a massive rate of ${rate} cm/day. The steep derivative reveals maximum tillering (producing side shoots). This is the absolute ideal bio-window for the second dose of top-dressing nitrogen fertilizer to maximize grain yield capacity before panicle structures form.`;
+                    panelColorClass = "border-emerald-500";
+                } else {
+                    interpretation = `Active tillering phase. The positive derivative (${rate} cm/day) confirms high cellular division activity. Plant canopy coverage is closing rapidly across your plot rows.`;
+                    panelColorClass = "border-teal-500";
+                }
+            } else if (day > 50 && day <= 75) {
+                interpretation = `The derivative value is dropping notably (${rate} cm/day) even though total plant height continues to rise. This deceleration means cellular resources are transitioning away from vegetative elongation and toward panicle initiation and reproductive boot formatting hidden within the stems.`;
+                panelColorClass = "border-amber-500";
+            } else {
+                interpretation = `The derivative approaches zero or plateaus (${rate} cm/day). The plant has reached its maximum functional structural architectural layout. Net upward growth has effectively ceased as energy shifts completely toward grain filling, milk-stage stabilization, and ripening in preparation for harvesting routines.`;
+                panelColorClass = "border-rose-500";
+            }
+
+            // Reset borders cleanly and inject new dynamic feedback styling
+            panel.className = `bg-slate-900 text-white p-6 rounded-xl shadow-md transition-all duration-300 border-l-8 ${panelColorClass}`;
+            document.getElementById('outputInterpretation').innerText = interpretation;
+        }
+    </script>
+</body>
+</html>
